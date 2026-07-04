@@ -1,0 +1,111 @@
+/* ===========================================================================
+   Craft layer — bezel tray, eyebrow, magnetic CTA, zoom, reveal, grain.
+   Token-driven: override the variables below to match your design system.
+   =========================================================================== */
+
+:root {
+  --craft-fg: #2b2a26;
+  --craft-card: #ffffff;
+  --craft-accent: #b0714f;      /* "clay" in the original system */
+  --craft-accent-deep: #94573a;
+  --craft-shadow-float: 0 2px 8px rgb(0 0 0 / 0.06), 0 12px 32px rgb(0 0 0 / 0.08);
+  --craft-inner-highlight: inset 0 1px 0 rgb(255 255 255 / 0.6);
+  --craft-ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --craft-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --craft-motion-swift: 200ms;
+}
+
+/* Double-bezel card tray — recessed frame around a floating core */
+.ca-bezel {
+  border-radius: 6px;
+  padding: 0.4rem;
+  background: color-mix(in srgb, var(--craft-fg) 4%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--craft-fg) 8%, transparent);
+}
+.ca-bezel-core {
+  border-radius: 4px;
+  background: var(--craft-card);
+  box-shadow: var(--craft-inner-highlight), var(--craft-shadow-float);
+}
+.ca-bezel-sm { border-radius: 5px; padding: 0.3rem; }
+.ca-bezel-sm > .ca-bezel-core { border-radius: 3px; }
+
+.ca-float { box-shadow: var(--craft-shadow-float); }
+
+/* Eyebrow tag — microscopic label preceding a major heading */
+.ca-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 2px;
+  padding: 0.3rem 0.75rem;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--craft-accent-deep);
+  background: color-mix(in srgb, var(--craft-accent) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--craft-accent) 22%, transparent);
+}
+
+/* Magnetic CTA — physical press + internal kinetic tension on the nested icon */
+.ca-magnetic {
+  transition: transform 160ms var(--craft-ease-out-soft),
+    background-color var(--craft-motion-swift) var(--craft-ease-out-soft);
+}
+.ca-magnetic:active { transform: scale(0.97); }
+.ca-magnetic-icon {
+  transition: transform 260ms var(--craft-ease-spring);
+  will-change: transform;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ca-magnetic:hover .ca-magnetic-icon {
+    transform: translate(0.25rem, -1px) scale(1.06);
+  }
+}
+
+/* Image zoom-on-hover — strong ease-out, hover gated so touch doesn't tap-zoom */
+.ca-zoom {
+  transition: transform 600ms var(--craft-ease-out-soft);
+  will-change: transform;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ca-zoom:hover { transform: scale(1.03); }
+}
+
+/* Scroll-reveal — heavy fade-up + de-blur. Toggle `.is-revealed` via IntersectionObserver. */
+.ca-reveal {
+  opacity: 0;
+  transform: translateY(2rem);
+  filter: blur(8px);
+  transition: opacity 0.8s var(--craft-ease-out-soft), transform 0.8s var(--craft-ease-out-soft),
+    filter 0.8s var(--craft-ease-out-soft);
+  will-change: transform, opacity;
+}
+.ca-reveal.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+/* Fixed film-grain overlay — physical paper texture, never on scrolling content */
+.ca-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ca-reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+  .ca-magnetic, .ca-magnetic-icon { transition: none; }
+  .ca-zoom { transition: none; }
+  .ca-zoom:hover { transform: none; }
+}
